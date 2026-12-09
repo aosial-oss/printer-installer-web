@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+
+# --- Środowiska wirtualne ---
+venv/
+env/
+sp*
+# --- Zmienne środowiskowe i sekrety ---
+.env
+keys/
+credentials.json
+client_secret.json
+
+# --- Pliki systemowe (śmieci) ---
+.DS_Store
+Thumbs.db
