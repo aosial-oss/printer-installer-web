@@ -6,6 +6,7 @@ venv/
 env/
 sp*
 # --- Zmienne środowiskowe i sekrety ---
+.venv/
 .env
 keys/
 credentials.json
