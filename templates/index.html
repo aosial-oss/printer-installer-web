@@ -2,7 +2,7 @@
 
 
 {% block content %}
-    <div class="box">
+    <div class="box" id="printer-box" data-printers='{{ printers | tojson | e }}'>
         <label for="printer-select">Wybierz drukarkę:</label>
         <select id="printer-select" disabled>
             <option value="">Ładowanie listy...</option>
@@ -10,12 +10,11 @@
 
         <div class="error" id="error-box" hidden></div>
         <div class="info" id="preview"></div>
-        
+
         <button type="button" id="btn-add" disabled>Dodaj drukarkę</button>
     </div>
 
-  <script src="./drukarki.js"></script>
-  <script src="./app.js" defer></script>
+    <script src="/app.js" defer></script>
 {% endblock %}
 
 
