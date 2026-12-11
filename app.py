@@ -2,7 +2,7 @@ import csv
 import logging
 import os
 from pathlib import Path
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, jsonify, render_template
 from flask_cors import CORS
 from config import Config
 
@@ -45,17 +45,17 @@ def load_printers(csv_path: Path = CSV_PATH) -> list[dict]:
             printers.append({
                 "nazwa": nazwa,
                 "ip": ip,
-                "sterownik": (row.get("sterownik") or "").strip(),
-                "publicUser": _parse_bool(row.get("publicUser")),
-                "lokalizacja": (row.get("lokalizacja") or "").strip(),
+                "sterownik": sterownik,
+                "publicUser": _parse_bool(clean.get("publicuser"), default=False),
+                "lokalizacja": clean.get("lokalizacja", ""),
+                "mapName": clean.get("mapname", ""),
+                "posX": _parse_float(clean.get("posx")),
+                "posY": _parse_float(clean.get("posy")),
+                "dostepnosc": dostepna,
+                "powodBlokady": powod,
             })
 
     return printers
-
-
-@app.route("/app.js")
-def serve_app_js():
-    return send_from_directory(BASE_DIR, "app.js", mimetype="application/javascript")
 
 
 @app.route("/")
@@ -63,6 +63,9 @@ def home():
     printers = load_printers()
     return render_template("index.html", printers=printers)
 
+@app.route("/api/printers")
+def api_printers():
+    return jsonify(load_printers())
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))
