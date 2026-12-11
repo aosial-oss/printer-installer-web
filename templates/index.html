@@ -1,22 +1,27 @@
 {% extends "base.html" %}
 
-
 {% block content %}
-    <div class="box" id="printer-box">
-        <label for="printer-select">Wybierz drukarkę:</label>
-        <select id="printer-select" disabled>
-            <option value="">Ładowanie listy...</option>
-        </select>
+    <section class="toolbar">
+        <div class="search-row">
+            <input
+                type="search"
+                id="search-input"
+                placeholder="Szukaj po nazwie, IP, sterowniku lub piętrze..."
+                autocomplete="off"
+            >
+            <span class="results-count" id="results-count">Ładowanie...</span>
+        </div>
 
-        <div class="error" id="error-box" hidden></div>
-        <div class="info" id="preview"></div>
+        <div class="filters-row" id="location-filters"></div>
+    </section>
 
-        <button type="button" id="btn-add" disabled>Dodaj drukarkę</button>
-    </div>
+    <div class="error-banner" id="error-box" hidden></div>
 
-    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+    <section class="printers-grid" id="printers-list">
+        <p class="empty-state">Ładowanie listy drukarek...</p>
+    </section>
 {% endblock %}
 
-
 {% block scripts %}
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 {% endblock %}
