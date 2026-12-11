@@ -16,56 +16,76 @@ BASE_DIR = Path(__file__).resolve().parent
 CSV_PATH = BASE_DIR / "printers-list.csv"
 
 
-def _parse_bool(value: str | None) -> bool:
-    if value is None:
-        return False
+def _parse_bool(value: str | None, default: bool = False) -> bool:
+    if value is None or value.strip() == "":
+        return default
     return value.strip().lower() in ("true", "1", "yes", "tak", "y")
+
+
+def _parse_float(value: str | None) -> float | None:
+    if value is None or value.strip() == "":
+        return None
+    try:
+        return float(value.strip().replace(",", "."))
+    except ValueError:
+        return None
+
+
+def _detect_dialect(file_obj) -> type[csv.Dialect]:
+    sample = file_obj.read(1024)
+    file_obj.seek(0)
+    try:
+        return csv.Sniffer().sniff(sample, delimiters=",;")
+    except csv.Error:
+        return csv.excel
+
+
+def _parse_printer_row(row: dict) -> dict | None:
+    clean = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+    nazwa = clean.get("nazwa", "")
+    ip = clean.get("ip", "")
+    sterownik = clean.get("sterownik", "")
+
+    raw_avail = clean.get("dostepna") or clean.get("dostepnosc")
+    dostepna = _parse_bool(raw_avail, default=True)
+
+    if not nazwa or (dostepna and (not ip or not sterownik)):
+        return None
+
+    return {
+        "nazwa": nazwa,
+        "ip": ip,
+        "sterownik": sterownik,
+        "publicUser": _parse_bool(clean.get("publicuser"), default=False),
+        "lokalizacja": clean.get("lokalizacja", ""),
+        "mapName": clean.get("mapname", ""),
+        "posX": _parse_float(clean.get("posx")),
+        "posY": _parse_float(clean.get("posy")),
+        "dostepna": dostepna,
+        "powodBlokady": clean.get("powodblokady", ""),
+    }
 
 
 def load_printers(csv_path: Path = CSV_PATH) -> list[dict]:
     if not csv_path.exists():
+        logging.warning("Brak pliku CSV pod ścieżką: %s", csv_path)
         return []
 
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
-        sample = f.read(1024)
-        f.seek(0)
-        try:
-            dialect = csv.Sniffer().sniff(sample, delimiters=",;")
-        except csv.Error:
-            dialect = csv.excel
-
+        dialect = _detect_dialect(f)
         reader = csv.DictReader(f, dialect=dialect)
-        printers = []
-        for row in reader:
-            nazwa = (row.get("nazwa") or "").strip()
-            ip = (row.get("ip") or "").strip()
-            if not nazwa or not ip:
-                continue
-
-            printers.append({
-                "nazwa": nazwa,
-                "ip": ip,
-                "sterownik": sterownik,
-                "publicUser": _parse_bool(clean.get("publicuser"), default=False),
-                "lokalizacja": clean.get("lokalizacja", ""),
-                "mapName": clean.get("mapname", ""),
-                "posX": _parse_float(clean.get("posx")),
-                "posY": _parse_float(clean.get("posy")),
-                "dostepnosc": dostepna,
-                "powodBlokady": powod,
-            })
-
-    return printers
+        return [p for row in reader if (p := _parse_printer_row(row))]
 
 
 @app.route("/")
 def home():
-    printers = load_printers()
-    return render_template("index.html", printers=printers)
+    return render_template("index.html")
+
 
 @app.route("/api/printers")
 def api_printers():
     return jsonify(load_printers())
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))

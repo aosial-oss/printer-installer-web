@@ -3,13 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Aplikacja Cloud Run{% endblock %}</title>
+    <title>{% block title %}Instalator Drukarek{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="/" class="brand">printer-installer-web</a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link active">Lista drukarek</a>
+                <a href="#" class="nav-link disabled" title="-">Mapa</a>
+            </nav>
+            <div class="nav-actions">
+                <button type="button" class="btn-outline" disabled title="-">
+                    Zaloguj
+                </button>
+            </div>
+        </div>
+    </header>
+
     <main class="content">
-        {% block content %}{% endblock %}
+        {% block content %}
+        {% endblock %}
     </main>
-    {% block scripts %}{% endblock %}
+
+    {% block scripts %}
+    {% endblock %}
 </body>
 </html>

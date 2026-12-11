@@ -2,7 +2,7 @@
 
 
 {% block content %}
-    <div class="box" id="printer-box" data-printers='{{ printers | tojson | e }}'>
+    <div class="box" id="printer-box">
         <label for="printer-select">Wybierz drukarkę:</label>
         <select id="printer-select" disabled>
             <option value="">Ładowanie listy...</option>
@@ -19,33 +19,4 @@
 
 
 {% block scripts %}
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const listEl = document.getElementById("itemsList");
-    const formEl = document.getElementById("itemForm");
-
-
-    async function fetchItems() {
-        const res = await fetch('/api/items');
-        const data = await res.json();
-        listEl.innerHTML = data.map(row => <li><strong>#${row.ID}</strong>: ${row.Name} (${row.Status})</li>).join('');
-    }
-
-
-    formEl.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const input = document.getElementById("itemName");
-        await fetch('/api/items/insert', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: input.value })
-        });
-        input.value = '';
-        fetchItems();
-    });
-
-
-    fetchItems();
-});
-</script>
 {% endblock %}
