@@ -1,5 +1,5 @@
 ﻿nazwa,ip,sterownik,publicUser,lokalizacja,mapName,posX,posY,dostepna,powodBlokady,opis
 WISLP10,10.147.5.10,KONICA MINOLTA Universal PCL,False,WIS,wis_start,24.5,60.0,True,,opis testowy
-WISLP50,10.147.5.50,KONICA MINOLTA Universal PCL,False,WIS,wis_start,70.0,35.5,True,testowy komunikat blokady,
+WISLP50,10.147.5.50,KONICA MINOLTA Universal PCL,True,WIS,wis_start,70.0,35.5,True,testowy komunikat blokady,
 WISLP116,10.147.5.116,KONICA MINOLTA Universal PCL,False,WIS,wis_start,48.2,22.0,False,,opistestowy2
-VBNLP5,10.157.5.5,KONICA MINOLTA Universal PCL,False,VBN,vbn_start,42.0,50.0,False,,
+VBNLP5,10.157.5.5,KONICA MINOLTA Universal PCL,False,VBN,vbn_start,,,False,,

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logowanie — Panel IT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% if config.GOOGLE_CLIENT_ID %}
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    {% endif %}
+    <style>
+        .login-wrap {
+            max-width: 420px;
+            margin: 48px auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 28px 24px;
+            text-align: center;
+        }
+        .login-title {
+            margin: 0 0 8px;
+            font-size: 1.25rem;
+            color: #0f172a;
+        }
+        .login-desc {
+            margin: 0 0 22px;
+            font-size: 0.9rem;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .g-btn-wrap {
+            display: flex;
+            justify-content: center;
+            min-height: 44px;
+        }
+        .login-back {
+            margin-top: 22px;
+            font-size: 0.86rem;
+        }
+        .login-back a {
+            color: #475569;
+            text-decoration: none;
+        }
+        .login-back a:hover {
+            color: #0f62fe;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="/" class="brand">Instalator Drukarek</a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Lista drukarek</a>
+                <a href="#" class="nav-link disabled" title="-">Mapa biura</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="/admin" class="btn-outline active">Panel IT</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <section class="login-wrap">
+            <h1 class="login-title">Panel IT</h1>
+            <p class="login-desc">
+                Zaloguj się kontem Google znajdującym się na liście uprawnionych administratorów.
+            </p>
+
+            <div class="error-banner" id="login-error" hidden></div>
+
+            {% if config.GOOGLE_CLIENT_ID %}
+                <div
+                    id="g_id_onload"
+                    data-client_id="{{ config.GOOGLE_CLIENT_ID }}"
+                    data-callback="handleGoogleCredential"
+                    data-auto_prompt="false"
+                ></div>
+                <div class="g-btn-wrap">
+                    <div
+                        class="g_id_signin"
+                        data-type="standard"
+                        data-size="large"
+                        data-theme="outline"
+                        data-text="sign_in_with"
+                        data-shape="rectangular"
+                        data-logo_alignment="left"
+                        data-width="300"
+                    ></div>
+                </div>
+            {% else %}
+                <p class="empty-state">
+                    Brak skonfigurowanego <code>GOOGLE_CLIENT_ID</code> w środowisku aplikacji.
+                </p>
+            {% endif %}
+
+            <div class="login-back">
+                <a href="/">← Wróć do listy drukarek</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const errorEl = document.getElementById("login-error");
+
+        function showLoginError(message) {
+            errorEl.textContent = message;
+            errorEl.hidden = false;
+        }
+
+        async function handleGoogleCredential(response) {
+            errorEl.hidden = true;
+            errorEl.textContent = "";
+
+            try {
+                const res = await fetch("/api/login-google", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ credential: response.credential }),
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok) {
+                    showLoginError(data.error || "Nie udało się zalogować przez Google.");
+                    return;
+                }
+
+                const params = new URLSearchParams(window.location.search);
+                const nextUrl = params.get("next") || "/admin";
+                window.location.href = nextUrl.startsWith("/") ? nextUrl : "/admin";
+            } catch (err) {
+                showLoginError("Błąd komunikacji z serwerem podczas logowania.");
+            }
+        }
+    </script>
+</body>
+</html>
