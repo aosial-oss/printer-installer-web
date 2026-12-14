@@ -63,6 +63,7 @@ def _parse_printer_row(row: dict) -> dict | None:
         "posY": _parse_float(clean.get("posy")),
         "dostepna": dostepna,
         "powodBlokady": clean.get("powodblokady", ""),
+        "opis": clean.get("opis", ""),
     }
 
 

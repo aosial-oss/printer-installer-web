@@ -63,6 +63,7 @@ function getFilteredPrinters() {
       p.sterownik,
       p.lokalizacja,
       p.mapName,
+      p.opis,
     ]
       .filter(Boolean)
       .join(" ")
@@ -96,6 +97,7 @@ function renderPrinters() {
 
       const detailsHtml = `
         <div class="card-details">
+          ${p.opis ? `<div class="printer-desc">${escapeHtml(p.opis)}</div>` : ""}
           ${p.ip ? `<div><strong>IP:</strong> ${escapeHtml(p.ip)}</div>` : ""}
           ${p.mapName ? `<div><strong>Mapa:</strong> ${escapeHtml(p.mapName)}</div>` : ""}
           ${p.sterownik ? `<div><strong>Sterownik:</strong> ${escapeHtml(p.sterownik)}</div>` : ""}
