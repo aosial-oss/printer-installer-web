@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Panel IT — Zarządzanie drukarkami{% endblock %}
+
+{% block content %}
+    <div class="error-banner" id="admin-error" hidden></div>
+    <div class="success-banner" id="admin-success" hidden></div>
+
+    <section class="admin-card">
+        <div class="admin-card-header">
+            <h2 class="admin-title" id="form-title">Dodaj nową drukarkę</h2>
+        </div>
+
+        <form id="printer-form" autocomplete="off">
+            <input type="hidden" id="original-name" value="">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="f-nazwa">Nazwa drukarki *</label>
+                    <input type="text" id="f-nazwa" required placeholder="np. WIS-P3-KOLOR">
+                </div>
+
+                <div class="form-group">
+                    <label for="f-ip">Adres IP</label>
+                    <input type="text" id="f-ip" placeholder="np. 10.10.20.15">
+                </div>
+
+                <div class="form-group">
+                    <label for="f-sterownik">Sterownik</label>
+                    <input type="text" id="f-sterownik" list="drivers-datalist" placeholder="np. HP Universal Printing PCL 6">
+                </div>
+
+                <div class="form-group">
+                    <label for="f-lokalizacja">Lokalizacja</label>
+                    <input type="text" id="f-lokalizacja" list="locations-datalist" placeholder="np. WIS">
+                </div>
+
+                <div class="form-group">
+                    <label for="f-mapName">Mapka / Piętro</label>
+                    <input type="text" id="f-mapName" list="maps-datalist" placeholder="np. Piętro 3">
+                </div>
+
+                <div class="form-coords">
+                    <div class="form-group">
+                        <label for="f-posX">Pozycja X (%)</label>
+                        <input type="number" step="any" id="f-posX" placeholder="np. 45.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="f-posY">Pozycja Y (%)</label>
+                        <input type="number" step="any" id="f-posY" placeholder="np. 60.0">
+                    </div>
+                </div>
+
+                <div class="form-group form-span-2">
+                    <label for="f-opis">Opis (widoczny na karcie i w wyszukiwarce)</label>
+                    <input type="text" id="f-opis" placeholder="np. Obok kuchni, druk kolorowy A3">
+                </div>
+
+                <div class="form-group">
+                    <label for="f-powodBlokady">Powód blokady (opcjonalnie)</label>
+                    <input type="text" id="f-powodBlokady" placeholder="np. Wymaga kodu PIN z IT">
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <div class="form-checkboxes">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="f-dostepna" checked>
+                        Dostępna do automatycznej instalacji
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="f-publicUser">
+                        Public User
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-outline" id="btn-cancel-edit" hidden>
+                        Anuluj edycję
+                    </button>
+                    <button type="submit" id="btn-save">
+                        Dodaj drukarkę
+                    </button>
+                </div>
+            </div>
+
+            <datalist id="locations-datalist"></datalist>
+            <datalist id="drivers-datalist"></datalist>
+            <datalist id="maps-datalist"></datalist>
+        </form>
+    </section>
+
+    <section class="admin-card">
+        <div class="admin-card-header">
+            <h2 class="admin-title">Drukarki w pliku CSV</h2>
+            <div class="admin-table-tools">
+                <input type="search" id="admin-search" placeholder="Filtruj tabelę..." autocomplete="off">
+                <span class="results-count" id="admin-count">Ładowanie...</span>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Nazwa / Opis</th>
+                        <th>IP / Sterownik</th>
+                        <th>Lokalizacja / Mapa</th>
+                        <th>Status</th>
+                        <th class="col-actions">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-table-body">
+                    <tr>
+                        <td colspan="5" class="table-empty">Ładowanie listy drukarek...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+{% endblock %}
