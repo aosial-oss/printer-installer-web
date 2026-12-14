@@ -566,3 +566,22 @@ button:disabled {
     grid-column: span 1;
   }
 }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-user {
+  font-size: 0.84rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.navbar a.btn-danger-outline {
+  text-decoration: none;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  display: inline-block;
+}

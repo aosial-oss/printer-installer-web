@@ -15,9 +15,17 @@
                 <a href="#" class="nav-link disabled" title="-">Mapa</a>
             </nav>
             <div class="nav-actions">
-                <a href="/admin" class="btn-outline {% if request.path.startswith('/admin') %}active{% endif %}">
-                    Zaloguj
-                </a>
+                {% if admin_email %}
+                    <span class="nav-user">{{ admin_email }}</span>
+                    <a href="/admin" class="btn-outline {% if request.path.startswith('/admin') %}active{% endif %}">
+                        Panel IT
+                    </a>
+                    <a href="/logout" class="btn-danger-outline">Wyloguj</a>
+                {% else %}
+                    <a href="/admin" class="btn-outline {% if request.path.startswith('/login') %}active{% endif %}">
+                        Zaloguj
+                    </a>
+                {% endif %}
             </div>
         </div>
     </header>

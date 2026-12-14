@@ -1,13 +1,18 @@
 import csv
 import logging
 import os
+from functools import wraps
 from pathlib import Path
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
+
+from auth_service import handle_google_login
 from config import Config
 
 app = Flask(__name__)
 app.config.from_object(Config)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 CORS(app)
 
 logging.basicConfig(level=logging.INFO)
@@ -28,6 +33,39 @@ CSV_FIELDS = [
     "powodBlokady",
     "opis",
 ]
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
+    return response
+
+
+@app.before_request
+def refresh_session_lifetime():
+    session.permanent = True
+    if "user_email" in session:
+        session.modified = True
+
+
+@app.context_processor
+def inject_auth_user():
+    return {
+        "admin_email": session.get("user_email", ""),
+        "admin_name": session.get("user_name", ""),
+    }
+
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get("user_email"):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Brak autoryzacji. Zaloguj się w Panelu IT."}), 401
+            return redirect(url_for("login_page", next=request.path))
+        return f(*args, **kwargs)
+
+    return decorated_function
 
 
 def _parse_bool(value: object, default: bool = False) -> bool:
@@ -145,15 +183,49 @@ def save_printers(printers: list[dict], csv_path: Path = CSV_PATH) -> None:
     tmp_path.replace(csv_path)
 
 
+# === WIDOKI I AUTORYZACJA ===
+
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
+@app.route("/login")
+def login_page():
+    if session.get("user_email"):
+        return redirect(url_for("admin_page"))
+    return render_template("login.html")
+
+
+@app.route("/api/login-google", methods=["POST"])
+def login_google():
+    data = request.get_json(silent=True) or {}
+    success, result, code = handle_google_login(data.get("credential", ""))
+
+    if success:
+        user_data = result["user"]
+        session.clear()
+        session.permanent = True
+        session["user_email"] = user_data["email"]
+        session["user_name"] = user_data["name"]
+        logging.info("Zalogowano administratora: %s", user_data["email"])
+
+    return jsonify(result if success else {"error": result}), code
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
 @app.route("/admin")
+@admin_required
 def admin_page():
     return render_template("admin.html")
 
+
+# === API DRUKAREK ===
 
 @app.route("/api/printers", methods=["GET"])
 def api_printers():
@@ -161,6 +233,7 @@ def api_printers():
 
 
 @app.route("/api/printers", methods=["POST"])
+@admin_required
 def api_add_printer():
     data = request.get_json(silent=True) or {}
     new_printer, error = _build_printer_from_payload(data)
@@ -177,6 +250,7 @@ def api_add_printer():
 
 
 @app.route("/api/printers/<path:printer_name>", methods=["PUT"])
+@admin_required
 def api_update_printer(printer_name: str):
     data = request.get_json(silent=True) or {}
     updated_printer, error = _build_printer_from_payload(data)
@@ -198,6 +272,7 @@ def api_update_printer(printer_name: str):
 
 
 @app.route("/api/printers/<path:printer_name>", methods=["DELETE"])
+@admin_required
 def api_delete_printer(printer_name: str):
     printers = load_printers()
     remaining = [p for p in printers if p["nazwa"] != printer_name]
@@ -209,5 +284,5 @@ def api_delete_printer(printer_name: str):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8080))
-    app.run(debug=False, host="0.0.0.0", port=port)
+    port = int(os.environ.get("PORT", Config.PORT))
+    app.run(debug=Config.DEBUG, host="0.0.0.0", port=port)
