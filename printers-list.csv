@@ -1,5 +1,16 @@
-﻿nazwa,ip,sterownik,publicUser,lokalizacja,mapName,posX,posY,dostepna,powodBlokady,opis
-WISLP10,10.147.5.10,KONICA MINOLTA Universal PCL,False,WIS,wis_start,24.5,60.0,True,,opis testowy
-WISLP50,10.147.5.50,KONICA MINOLTA Universal PCL,True,WIS,wis_start,70.0,35.5,True,testowy komunikat blokady,
-WISLP116,10.147.5.116,KONICA MINOLTA Universal PCL,False,WIS,wis_start,48.2,22.0,False,,opistestowy2
-VBNLP5,10.157.5.5,KONICA MINOLTA Universal PCL,False,VBN,vbn_start,,,False,,
+nazwa,ip,sterownik,publicUser,lokalizacja,mapName,posX,posY,dostepna,powodBlokady,opis
+WISLP9,10.147.5.9,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C3351i
+WISLP10,10.147.5.10,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C550i
+WISLP15,10.147.5.15,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C361i
+WISLP16,10.147.5.16,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub 3622
+WISLP22,10.147.5.22,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C3350i
+WISLP30,10.147.5.30,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C251i
+WISLP75,10.147.5.75,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C251i
+WISLP76,10.147.5.76,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub 4020i
+WISLP77,10.147.5.77,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C251i
+WISLP78,10.147.5.78,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C3350i
+WISLP79,10.147.5.79,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub 3622
+WISLP85,10.147.5.85,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub 4020i
+WISLP93,10.147.5.93,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub 4020i
+WISLP94,10.147.5.94,KONICA MINOLTA Universal PCL,False,WIS,,,,True,,bizhub C3350i
+WISLP111,10.147.5.111,KONICA MINOLTA Universal PCL,False,WIS,,,,False,W serwisie,bizhub 4020i
